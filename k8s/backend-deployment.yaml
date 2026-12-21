@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: fashion-backend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: fashion-backend
+
+  template:
+    metadata:
+      labels:
+        app: fashion-backend
+
+    spec:
+      containers:
+        - name: backend
+          image: fashion-backend-image:latest
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 8000
+
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: fashion-secrets
+                  key: DATABASE_URL
+
+            - name: FRONTEND_ORIGINS
+              value: "http://localhost:30080"
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 5

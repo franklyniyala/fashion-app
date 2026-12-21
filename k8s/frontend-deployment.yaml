@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: fashion-frontend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: fashion-frontend
+
+  template:
+    metadata:
+      labels:
+        app: fashion-frontend
+
+    spec:
+      containers:
+        - name: frontend
+          image: fashion-frontend-image:latest
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 5173
+
+          env:
+            - name: VITE_BACKEND_URL
+              value: "http://localhost:30081"

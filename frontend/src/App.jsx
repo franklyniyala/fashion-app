@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Check, ChevronDown, Heart, Menu, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react'
 import { products as sampleProducts } from './data'
 
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000'
+
 const categories = ['All pieces', 'Tailoring', 'Knitwear', 'Shirts', 'Trousers', 'Outerwear', 'Dresses', 'Shoes']
 const money = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount)
 
@@ -19,7 +21,7 @@ function App() {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(`http://localhost:8000/api/products?gender=${gender}`, { signal: controller.signal })
+    fetch(`${API_BASE_URL}/api/products?gender=${gender}`, { signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error('API unavailable')))
       .then((data) => setApiProducts(data))
       .catch(() => setApiProducts(null))
