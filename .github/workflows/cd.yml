@@ -37,14 +37,27 @@ jobs:
             minikube image load fashion-backend-image:latest
             minikube image load fashion-frontend-image:latest
 
-        - name: Deploy to Kubernetes
-          run: kubectl apply -f k8s/ 
+        - name: Deploy Database
+          run: |
+            kubectl apply -f k8s/database-pvc.yaml
+            kubectl apply -f k8s/database-deployment.yaml
+            kubectl apply -f k8s/database-service.yaml
 
         - name: Wait for Database
           run: kubectl rollout status deployment/fashion-database --timeout=180s
 
+        - name: Deploy Backend
+          run: |
+            kubectl apply -f k8s/backend-deployment.yaml
+            kubectl apply -f k8s/backend-service.yaml
+
         - name: Wait for Backend
           run: kubectl rollout status deployment/fashion-backend --timeout=180s
+
+        - name: Deploy Frontend
+          run: |
+            kubectl apply -f k8s/frontend-deployment.yaml
+            kubectl apply -f k8s/frontend-service.yaml
 
         - name: Wait for Frontend
           run: kubectl rollout status deployment/fashion-frontend --timeout=180s
